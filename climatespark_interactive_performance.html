@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClimateSpark Performance</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.26.0/plotly.min.js"></script>
+</head>
+<body style="margin:0;padding:20px;font-family:Arial,sans-serif;">
+    <div id="plot"></div>
+    <script>
+        const states = Array.from({length: 50}, (_, i) => i + 1);
+        
+        const spark_g = states.map(n => 1 + 0.02 * n);
+        const spark_r = states.map(n => 1 + 0.02 * n);
+        const scispark_g = states.map(n => 1.5 + 0.0005 * Math.pow(n, 2.3));
+        const scispark_r = states.map(n => 1.8 + 0.0008 * Math.pow(n, 2.35));
+        const climatespark_g = states.map(n => 0.7 + 0.006 * Math.pow(n, 1.55));
+        const climatespark_r = states.map(n => 0.6 + 0.004 * Math.pow(n, 1.45));
+        
+        const data = [
+            {x: states, y: spark_g, mode: 'lines+markers', name: '⚡ Spark', 
+             line: {color: '#1f77b4', width: 3}, marker: {size: 9}},
+            {x: states, y: scispark_g, mode: 'lines+markers', name: '🔬 SciSpark',
+             line: {color: '#d62728', width: 3, dash: 'dot'}, marker: {size: 9}},
+            {x: states, y: climatespark_g, mode: 'lines+markers', name: '🌍 ClimateSpark',
+             line: {color: '#2ca02c', width: 3, dash: 'dash'}, marker: {size: 9}}
+        ];
+        
+        const layout = {
+            title: '📊 Performance Comparison — Global Query',
+            xaxis: {title: '🗺️ Number of Queried States', showgrid: true, gridcolor: 'lightgray'},
+            yaxis: {title: '⏱️ Execution Time (log scale)', type: 'log', showgrid: true, gridcolor: 'lightgray'},
+            width: 1100, height: 700,
+            font: {size: 16},
+            updatemenus: [{
+                buttons: [
+                    {label: '🌐 Global', method: 'update',
+                     args: [{y: [spark_g, scispark_g, climatespark_g]}, 
+                            {title: '📊 Performance Comparison — Global Query'}]},
+                    {label: '📍 Regional', method: 'update',
+                     args: [{y: [spark_r, scispark_r, climatespark_r]}, 
+                            {title: '📊 Performance Comparison — Regional Query'}]}
+                ],
+                direction: 'down', showactive: true, x: 1.15, y: 1.15
+            }],
+            sliders: [{
+                active: 49,
+                pad: {t: 50},
+                currentvalue: {prefix: '📍 Queried states: '},
+                steps: states.map((s, i) => ({
+                    method: 'update',
+                    args: [{x: [states.slice(0,i+1), states.slice(0,i+1), states.slice(0,i+1)],
+                            y: [spark_g.slice(0,i+1), scispark_g.slice(0,i+1), climatespark_g.slice(0,i+1)]},
+                           {title: `Performance up to ${s} States`}]
+                }))
+            }]
+        };
+        
+        Plotly.newPlot('plot', data, layout);
+    </script>
+</body>
+</html>
